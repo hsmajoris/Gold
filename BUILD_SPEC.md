@@ -214,7 +214,7 @@ _retry_network_call = retry(
 
 | | `update_dashboard_data.yml` | `update_banpo_data.yml` |
 |---|---|---|
-| 스케줄 | `0 22 * * *` (22:00 UTC = 07:00 KST, 매일) | `0 0 * * 0` (00:00 UTC, 매주 일요일) |
+| 스케줄 | `0 22 * * *` (22:00 UTC = 07:00 KST, 매일) | `0 21 * * 0` (21:00 UTC = 매주 월요일 06:00 KST) |
 | 실행 스크립트 | `python -m gold_dashboard.update_data` | `python -m gold_dashboard.update_banpo_data` |
 | 필요 시크릿 | `FRED_API_KEY` | `RTMS_API_KEY` |
 | 출력 파일 | `data/latest.json` | `data/banpo_xi_trend.json` |
