@@ -225,7 +225,7 @@ FRED 데이터는 공식 API(`https://api.stlouisfed.org/fred/series/observation
 국토교통부 실거래가 API도 마찬가지로 무료 인증키가 필요하며([data.go.kr](https://www.data.go.kr/data/15057511/openapi.do)에서
 "국토교통부_아파트 매매 실거래가"에 활용신청), 환경변수 `RTMS_API_KEY`로 전달합니다. 이 API는
 한 번에 한 지역·한 달치만 반환해 전체 역사(200개월+)를 받으려면 수백 번 호출해야 하므로, 다른
-지표들과 달리 **별도의 주간 워크플로(`update_banpo_data.yml`)가 매주 일요일에 한 번만 갱신**합니다
+지표들과 달리 **별도의 주간 워크플로(`update_banpo_data.yml`)가 매주 월요일 04:30 KST에 한 번만 갱신**합니다
 — `FRED_API_KEY`처럼 **GitHub Actions 저장소 Secrets에 `RTMS_API_KEY`를 등록**해야 이 워크플로가
 동작하며, 등록만 해두면 Streamlit 앱 자체는 이 키가 전혀 필요 없이 그 결과(`data/banpo_xi_trend.json`)를
 그대로 읽습니다. 이 파일이 아직 없거나 오래됐어도 ⑧ 기준만 오류 메시지와 함께 사용할 수 없을 뿐
@@ -239,7 +239,7 @@ FRED 데이터는 공식 API(`https://api.stlouisfed.org/fred/series/observation
 앱은 이 파일을 읽어 즉시 표시합니다(파일이 없으면 그때그때 실시간으로 계산).
 
 ⑧ 반포자이 실거래가 추세(`data/banpo_xi_trend.json`)는 부동산 거래 특성상 매일 갱신할 필요가
-없어 **별도로 매주 일요일 00:00 UTC에** `update_banpo_data.yml` 워크플로가
+없어 **별도로 매주 월요일 04:30 KST(19:30 UTC 일요일)에** `update_banpo_data.yml` 워크플로가
 `gold_dashboard/update_banpo_data.py`를 실행해 갱신·커밋합니다.
 
 앱이 "오늘"을 계산할 때는 반드시 `gold_dashboard/timeutil.py`의 `today_kst()`를 사용합니다
