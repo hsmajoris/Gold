@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T10:30:54.135348",
+  "generated_at": "2026-12-02T01:22:53.333638",
   "source": "국토교통부 아파트매매 실거래가 공개 데이터(RTMSDataSvcAptTrade), 11650(반포동) 반포자이 전용 84.943㎡('국민평형')",
   "methodology": "거래일 순 직전 10건 단순이동평균(원시 거래금액, 원) — 신고기한(계약일로부터 30일 이내) + 안전마진을 더한 45일 뒤를 '확인 가능일'(available_date)로 삼아 look-ahead bias를 방지",
   "transaction_count": 550,
