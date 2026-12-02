@@ -1,4 +1,4 @@
-"""Monthly-refresh CLI (run by a separate, monthly-scheduled GitHub Actions
+"""Weekly-refresh CLI (run by a separate, weekly-scheduled GitHub Actions
 workflow — real-estate transactions don't need daily refreshes the way price
 series do) that fetches 반포자이(서초구 반포동) 전용 84.943㎡("국민평형") 실거래
 내역via 국토교통부 아파트매매 실거래가 공개 데이터 API(RTMSDataSvcAptTrade,
@@ -11,7 +11,7 @@ Why this is cached instead of fetched live by the Streamlit app itself: this
 API's responses only return one calendar month per call, so building the full
 history (2008-12~현재, 200+ months) takes 200+ sequential requests — far too
 slow to run on every page load. Real transaction data also doesn't change
-within a day, so a monthly cache is already more than fresh enough.
+within a day, so a weekly cache is already more than fresh enough.
 """
 
 import datetime as dt

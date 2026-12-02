@@ -2,11 +2,13 @@ name: Update Banpo Xi Transaction Data
 
 on:
   schedule:
-    # 00:00 UTC on the 1st of every month — real-estate transactions don't
-    # need daily refreshes the way price series do, and this API only
-    # returns one month per call (200+ calls for the full history), so this
-    # runs far less often than update_dashboard_data.yml.
-    - cron: "0 0 1 * *"
+    # 00:00 UTC every Sunday — real-estate transactions don't need daily
+    # refreshes the way price series do, but a week's gap (vs monthly) lets
+    # newly-reported transactions (up to 30-day legal reporting lag) show up
+    # sooner. This API only returns one month per call (200+ calls for the
+    # full history), so this still runs far less often than
+    # update_dashboard_data.yml.
+    - cron: "0 0 * * 0"
   workflow_dispatch: {}
 
 permissions:

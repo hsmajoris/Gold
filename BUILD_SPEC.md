@@ -61,7 +61,7 @@ plotly>=5.24
 ### 1.3 배포 아키텍처
 
 - **Streamlit Community Cloud**에 배포 — `app.py`가 엔트리포인트.
-- 일부 데이터는 **매일/매월 GitHub Actions가 미리 받아서 JSON으로 커밋**해 두고, 앱은 그
+- 일부 데이터는 **매일/매주 GitHub Actions가 미리 받아서 JSON으로 커밋**해 두고, 앱은 그
   캐시 파일을 읽기만 합니다(아래 §2 참고) — 느리거나(수백 번 API 호출) 돈이 드는(API 키)
   수집을 페이지 로드마다 라이브로 하지 않기 위함입니다.
 - 비밀값(API 키)은 전부 **GitHub Actions 시크릿 + 환경변수**로만 전달하고, 코드에 하드코딩
@@ -88,17 +88,17 @@ gold_dashboard/
   build_table.py                        메인 대시보드 표 payload 조립(build())
   chart_utils.py                        범용 줌 가능 Plotly 차트 렌더러(자산비교 페이지가 사용)
   update_data.py                        CLI: data/latest.json 생성 (일 1회 GitHub Actions)
-  update_banpo_data.py                  CLI: data/banpo_xi_trend.json 생성 (월 1회 GitHub Actions)
+  update_banpo_data.py                  CLI: data/banpo_xi_trend.json 생성 (주 1회 GitHub Actions)
   timeutil.py                          today_kst() — Asia/Seoul 기준 "오늘"
 pages/
   1_백테스트.py                          유효성 검증(백테스트) 페이지 — 가장 큰 파일
   2_자산비교.py                          자산군 비교 페이지
 data/
   latest.json                           메인 대시보드 캐시(일간)
-  banpo_xi_trend.json                   반포자이 실거래가 추세 캐시(월간)
+  banpo_xi_trend.json                   반포자이 실거래가 추세 캐시(주간)
 .github/workflows/
   update_dashboard_data.yml             일 1회 data/latest.json 갱신
-  update_banpo_data.yml                 월 1회 data/banpo_xi_trend.json 갱신
+  update_banpo_data.yml                 주 1회 data/banpo_xi_trend.json 갱신
 ```
 
 ---
@@ -180,7 +180,7 @@ _retry_network_call = retry(
 - 파라미터: `serviceKey`, `LAWD_CD`(법정동코드), `DEAL_YMD`("YYYYMM"), `numOfRows=2000`,
   `pageNo=1`. 응답은 XML.
 - **이 API는 한 번에 딱 한 달치만 돌려줍니다** — 전체 역사(2008-12~현재, 200개월+)를 받으려면
-  200번 이상 순차 호출해야 해서, 페이지 로드마다 라이브로 받는 건 불가능합니다 → **월 1회
+  200번 이상 순차 호출해야 해서, 페이지 로드마다 라이브로 받는 건 불가능합니다 → **주 1회
   GitHub Actions 캐시**로 처리(아래 §2.7).
 - 필터링 상수(`config.py`):
   - `BANPO_LAWD_CD = "11650"`(서초구), `BANPO_UMD_NM = "반포동"`, `BANPO_APT_NAME = "반포자이"`
@@ -214,7 +214,7 @@ _retry_network_call = retry(
 
 | | `update_dashboard_data.yml` | `update_banpo_data.yml` |
 |---|---|---|
-| 스케줄 | `0 22 * * *` (22:00 UTC = 07:00 KST, 매일) | `0 0 1 * *` (00:00 UTC, 매월 1일) |
+| 스케줄 | `0 22 * * *` (22:00 UTC = 07:00 KST, 매일) | `0 0 * * 0` (00:00 UTC, 매주 일요일) |
 | 실행 스크립트 | `python -m gold_dashboard.update_data` | `python -m gold_dashboard.update_banpo_data` |
 | 필요 시크릿 | `FRED_API_KEY` | `RTMS_API_KEY` |
 | 출력 파일 | `data/latest.json` | `data/banpo_xi_trend.json` |
@@ -832,7 +832,7 @@ out_of_range = asset_required > asset_max*1.5 or asset_required < asset_min*0.67
 | `gold_dashboard/build_table.py` | 메인 대시보드 표 payload 조립(`build()`) — `update_data.py`와 `app.py` 둘 다 호출 |
 | `gold_dashboard/chart_utils.py` | 범용 줌 가능 Plotly 차트 렌더러(`render_zoomable_chart`) — 자산비교 페이지 전용 |
 | `gold_dashboard/update_data.py` | CLI: `data/latest.json` 생성(일 1회 GitHub Actions) |
-| `gold_dashboard/update_banpo_data.py` | CLI: `data/banpo_xi_trend.json` 생성(월 1회 GitHub Actions), RTMS 전체 fetch+평활화 |
+| `gold_dashboard/update_banpo_data.py` | CLI: `data/banpo_xi_trend.json` 생성(주 1회 GitHub Actions), RTMS 전체 fetch+평활화 |
 | `gold_dashboard/timeutil.py` | `today_kst()` — Asia/Seoul 기준 "오늘" |
 | `pages/1_백테스트.py` | 유효성 검증 페이지: UI 전체(기준 선택·조건 입력·수수료·차트·거래내역) + `render_backtest_chart` |
 | `pages/2_자산비교.py` | 자산군 비교 페이지: λ/래그 R² 탐색 + 시나리오 계산기 |
