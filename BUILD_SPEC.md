@@ -44,16 +44,16 @@ pandas>=2.0
 yfinance>=0.2.40
 requests>=2.31
 tenacity>=8.2
-altair>=5.0
 plotly>=5.24
 ```
 
 - **Streamlit**: UI 프레임워크. `st.cache_data`로 함수 결과 캐싱, `st.session_state`로
   페이지 간 상태 공유, `st.iframe`으로 커스텀 JS가 포함된 Plotly 차트 임베드.
 - **pandas/numpy**: 시계열 정렬·리샘플링·회귀.
-- **plotly**: 모든 인터랙티브 차트(`go.Figure`를 만들고 `fig.to_html()`로 직접 렌더링).
-- **altair**: 메인 대시보드의 지표별 시계열 차트만 Altair로 그립니다(Plotly가 아님 — 이
-  부분은 줌 연동이 필요 없어 `st.altair_chart`를 그대로 씁니다).
+- **plotly**: 모든 인터랙티브 차트(`go.Figure`를 만들고 `fig.to_html()`로 직접 렌더링) —
+  메인 대시보드의 지표별 시계열 차트도 포함, 유효성 검증·자산비교 페이지와 동일하게
+  `gold_dashboard/chart_utils.render_zoomable_chart`로 줌 연동(Y축 자동 재조정 + X축
+  연/월 눈금 전환)을 공유합니다.
 - **yfinance**: 달러인덱스·VIX·코스피 상장종목·비트코인(최근 구간)·하이닉스·코스피지수 등.
 - **requests + tenacity**: 모든 외부 API 호출의 공통 재시도 로직(`stop_after_attempt(3)`,
   `wait_exponential(multiplier=5, min=5, max=10)`).
@@ -359,15 +359,21 @@ bear_lo, bear_hi = regime.participation_rate_range(rates, "하락장")
 기간**(`MAX_BACKTEST_YEARS=15`)으로 고정 계산 — 대시보드 전체의 변하지 않는 기준점 역할.
 하드코딩된 숫자를 손으로 바꾸는 곳은 어디에도 없게 하는 게 설계 의도입니다.
 
-### 3.6 지표별 시계열 차트 (Altair)
+### 3.6 지표별 시계열 차트 (Plotly, 줌 연동)
 
 - 버튼을 누른 지표만 그 시점에 최근 10년(`CHART_YEARS=10`, 백테스트 페이지의 조정 가능한
   기간과는 **독립**)치를 받아와 그림 — 기본은 아무 차트도 미리 계산 안 함.
-- 왼쪽 축: 지표 자신의 종가(진한 파랑) + 60/20/7일 SMA(옅어지는 파랑 3단계, 점선).
-  오른쪽 축: 금 가격(GC=F, 주황).
-- 빨간 음영(`rgba` opacity 0.16): `real_rate`/`dxy`만, `MA_WINDOWS`의 **모든** 윈도가
-  동시에 gold-friendly인 날(`signals.all_windows_gold_friendly_for`) — green_count
-  6점 만점과는 다른, 더 엄격한 단일 지표 기준.
+- `go.Figure` + `gold_dashboard/chart_utils.render_zoomable_chart`로 렌더링 — 유효성
+  검증(`render_backtest_chart`)·자산비교 페이지와 같은 줌 가능 차트(하단 rangeslider +
+  1/3/5/전체 rangeselector 버튼, 확대 시 양쪽 Y축 각자 보이는 구간 기준 자동 재조정,
+  X축 연/월 눈금 자동 전환).
+- 왼쪽(기본) Y축: 지표 자신의 종가(진한 파랑, 실선) + 60/20/7일 SMA(옅어지는 파랑 3단계,
+  점선). 오른쪽 Y축(`yaxis2`, `overlaying="y"`): 금 가격(GC=F, 주황).
+- 빨간 음영(`fig.add_vrect`, opacity 0.16): `real_rate`/`dxy`만, `MA_WINDOWS`의 **모든**
+  윈도가 동시에 gold-friendly인 날(`signals.all_windows_gold_friendly_for`) —
+  green_count 6점 만점과는 다른, 더 엄격한 단일 지표 기준. `add_vrect`는 항상 전체
+  y-domain(0~1)을 차지하도록 내부에서 처리되므로 `yref`/`y0`/`y1`을 직접 넘기면 안 됨
+  (`ValueError`).
 - 캐싱: `st.cache_data(ttl=86400)`(일 1회) — 지표별, as_of별로 키.
 
 ### 3.7 캐싱 요약

@@ -11,11 +11,12 @@ import json
 from datetime import date, timedelta
 from pathlib import Path
 
-import altair as alt
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from gold_dashboard import backtest, config, regime, signals, timeseries
+from gold_dashboard.chart_utils import render_zoomable_chart
 from gold_dashboard.timeutil import today_kst
 
 DATA_PATH = Path(__file__).resolve().parent / "data" / "latest.json"
@@ -114,48 +115,35 @@ def render_indicator_chart(indicator_key: str, label: str, as_of_iso: str) -> No
     indicator_series_name = f"{label} 종가{unit_suffix}"
     gold_series_name = "금(GC=F) 가격 ($)"
 
-    left_rows = [
-        {"date": d, "value": v, "series": indicator_series_name}
-        for d, v in chart_data["indicator"].items()
-    ]
+    indicator_series = chart_data["indicator"]
+    gold_series = chart_data["gold"]
+
+    # 유효성 검증(백테스트)·자산비교 페이지와 동일한 줌 가능 Plotly 차트
+    # (gold_dashboard/chart_utils.render_zoomable_chart) — 확대하면 양쪽 Y축이
+    # 각자 보이는 구간의 데이터에 맞춰 독립적으로 재조정되고, X축 눈금도
+    # 보이는 기간 길이에 따라 연도/월 단위로 자동 전환된다.
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=indicator_series.index, y=indicator_series.values, mode="lines",
+        name=indicator_series_name,
+        line=dict(color=CHART_INDICATOR_COLOR, width=2),
+        hovertemplate="%{x|%Y-%m-%d}<br>%{y:,.2f}<extra>" + indicator_series_name + "</extra>",
+    ))
     window_labels = {window: f"{window}일 이동평균" for window in config.MA_WINDOWS}
     for window in config.MA_WINDOWS:
         sma_series = chart_data["smas"][window]
-        left_rows.extend(
-            {"date": d, "value": v, "series": window_labels[window]}
-            for d, v in sma_series.items()
-        )
-    left_domain = [indicator_series_name] + [window_labels[w] for w in config.MA_WINDOWS]
-    left_range = [CHART_INDICATOR_COLOR] + [CHART_SMA_COLORS[w] for w in config.MA_WINDOWS]
-
-    combined_domain = left_domain + [gold_series_name]
-    combined_range = left_range + [CHART_GOLD_COLOR]
-    color_scale = alt.Scale(domain=combined_domain, range=combined_range)
-
-    left_df = pd.DataFrame(left_rows)
-    left_chart = (
-        alt.Chart(left_df)
-        .mark_line(strokeWidth=2)
-        .encode(
-            x=alt.X("date:T", axis=alt.Axis(title=None, format="%Y", tickCount="year")),
-            y=alt.Y(
-                "value:Q",
-                title=indicator_series_name,
-                axis=alt.Axis(titleColor=CHART_INDICATOR_COLOR),
-            ),
-            color=alt.Color("series:N", scale=color_scale, legend=alt.Legend(title=None)),
-            strokeDash=alt.StrokeDash(
-                "series:N",
-                scale=alt.Scale(domain=left_domain, range=[[]] + [[4, 2]] * (len(left_domain) - 1)),
-                legend=None,
-            ),
-            tooltip=[
-                alt.Tooltip("date:T", title="날짜"),
-                alt.Tooltip("series:N", title="시리즈"),
-                alt.Tooltip("value:Q", title="값", format=".2f"),
-            ],
-        )
-    )
+        sma_label = window_labels[window]
+        fig.add_trace(go.Scatter(
+            x=sma_series.index, y=sma_series.values, mode="lines", name=sma_label,
+            line=dict(color=CHART_SMA_COLORS[window], width=1.5, dash="dash"),
+            hovertemplate="%{x|%Y-%m-%d}<br>%{y:,.2f}<extra>" + sma_label + "</extra>",
+        ))
+    fig.add_trace(go.Scatter(
+        x=gold_series.index, y=gold_series.values, mode="lines", name=gold_series_name,
+        yaxis="y2",
+        line=dict(color=CHART_GOLD_COLOR, width=2),
+        hovertemplate="%{x|%Y-%m-%d}<br>$%{y:,.2f}<extra>" + gold_series_name + "</extra>",
+    ))
 
     # Buy-signal-active shading: only for indicators that actually feed a real
     # buy/sell trigger. real_rate/dxy use the green_count condition (all 3 MA
@@ -165,7 +153,10 @@ def render_indicator_chart(indicator_key: str, label: str, as_of_iso: str) -> No
     # regardless of what their own chart might otherwise suggest. Calls
     # gold_dashboard/signals.py — the same module build_table.py's
     # highlighting and backtest.py's green_count use — so the shading can
-    # never silently diverge from the actual signal definition.
+    # never silently diverge from the actual signal definition. yref="paper"
+    # spans the full plot height regardless of either Y-axis's current
+    # (possibly zoom-rescaled) range, so these bands never need recomputing
+    # on zoom the way backtest.py's data-coordinate shapes do.
     signal_flag = (
         signals.all_windows_gold_friendly_for(
             indicator_key, chart_data["indicator"], chart_data["smas"]
@@ -173,51 +164,48 @@ def render_indicator_chart(indicator_key: str, label: str, as_of_iso: str) -> No
         if indicator_key in config.GREEN_COUNT_SIGNAL_INDICATORS
         else None
     )
-
     shade_ranges = _boolean_series_to_ranges(signal_flag) if signal_flag is not None else []
-    layers = []
-    if shade_ranges:
-        shade_df = pd.DataFrame(
-            {
-                "start": [r[0] for r in shade_ranges],
-                "end": [r[1] + timedelta(days=1) for r in shade_ranges],
-            }
-        )
-        layers.append(
-            alt.Chart(shade_df)
-            .mark_rect(color=CHART_SIGNAL_SHADE_COLOR, opacity=CHART_SIGNAL_SHADE_OPACITY)
-            .encode(x="start:T", x2="end:T")
+    for start, end in shade_ranges:
+        # add_vrect always spans the full y-domain (0 to 1, "y domain"
+        # internally) regardless of the current Y-axis range — passing an
+        # explicit yref/y0/y1 here conflicts with that and raises a
+        # ValueError, so this relies entirely on the default behavior.
+        fig.add_vrect(
+            x0=start, x1=end + timedelta(days=1),
+            fillcolor=CHART_SIGNAL_SHADE_COLOR, opacity=CHART_SIGNAL_SHADE_OPACITY,
+            line_width=0, layer="below",
         )
 
-    layers.append(left_chart)
-
-    gold_df = pd.DataFrame(
-        {"date": d, "value": v, "series": gold_series_name} for d, v in chart_data["gold"].items()
+    xaxis_kwargs = dict(
+        tickformat="%Y", dtick="M12",
+        rangeslider=dict(visible=True),
+        rangeselector=dict(buttons=[
+            dict(count=1, label="1년", step="year", stepmode="backward"),
+            dict(count=3, label="3년", step="year", stepmode="backward"),
+            dict(count=5, label="5년", step="year", stepmode="backward"),
+            dict(step="all", label="전체"),
+        ]),
     )
-    gold_chart = (
-        alt.Chart(gold_df)
-        .mark_line(strokeWidth=2)
-        .encode(
-            x=alt.X("date:T", axis=alt.Axis(title=None, format="%Y", tickCount="year")),
-            y=alt.Y(
-                "value:Q",
-                title=gold_series_name,
-                axis=alt.Axis(orient="right", titleColor=CHART_GOLD_COLOR),
-            ),
-            color=alt.Color("series:N", scale=color_scale, legend=alt.Legend(title=None)),
-            tooltip=[
-                alt.Tooltip("date:T", title="날짜"),
-                alt.Tooltip("value:Q", title="금 가격", format="$.2f"),
-            ],
-        )
+    if not indicator_series.empty:
+        first_jan1 = pd.Timestamp(year=indicator_series.index.min().year, month=1, day=1)
+        xaxis_kwargs["tick0"] = first_jan1.isoformat()
+    fig.update_xaxes(**xaxis_kwargs)
+    fig.update_layout(
+        margin=dict(t=60, b=10, r=70),
+        hovermode="x unified",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        title=f"{label} vs 금 가격 — 최근 {CHART_YEARS}년",
+        yaxis=dict(
+            title=dict(text=indicator_series_name, font=dict(color=CHART_INDICATOR_COLOR)),
+            tickfont=dict(color=CHART_INDICATOR_COLOR),
+        ),
+        yaxis2=dict(
+            title=dict(text=gold_series_name, font=dict(color=CHART_GOLD_COLOR)),
+            tickfont=dict(color=CHART_GOLD_COLOR),
+            overlaying="y", side="right", showgrid=False,
+        ),
     )
-
-    combined_chart = (
-        alt.layer(alt.layer(*layers), gold_chart)
-        .resolve_scale(y="independent")
-        .properties(height=650, title=f"{label} vs 금 가격 — 최근 {CHART_YEARS}년")
-    )
-    st.altair_chart(combined_chart, use_container_width=True)
+    render_zoomable_chart(fig, height=650)
 
     ma_windows_text = "→".join(str(w) for w in sorted(config.MA_WINDOWS))
     st.caption(
