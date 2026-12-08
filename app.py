@@ -22,13 +22,20 @@ from gold_dashboard.timeutil import today_kst
 DATA_PATH = Path(__file__).resolve().parent / "data" / "latest.json"
 EARLIEST_DATE = date(1990, 1, 1)
 
-# dataviz reference palette: the indicator gets a sequential blue ramp (darkest =
-# its own daily close, progressively lighter for the config.MA_WINDOWS
-# calendar-day SMAs so shorter windows read closer to the raw series), gold
-# price gets categorical slot 2 (orange) so it never reads as "one more shade
-# of the same family" on its own (right-hand) axis.
+# dataviz reference palette: the indicator gets a sequential (ordinal) blue
+# ramp — darkest = its own daily close, progressively lighter for the
+# config.MA_WINDOWS calendar-day SMAs so shorter windows read closer to the
+# raw series — widened to OKLCH-spaced steps (ΔL >= 0.06 between every
+# adjacent pair, lightest step still >= 2:1 contrast against a white chart
+# surface; verified with dataviz skill's scripts/validate_palette.js
+# --ordinal) since the original three (#5598e7/#86b6ef/#b7d3f6) sat too close
+# together in lightness to tell apart at a glance. Each SMA also gets its own
+# dash pattern as a secondary (non-color) cue. Gold price gets categorical
+# slot 2 (orange) so it never reads as "one more shade of the same family" on
+# its own (right-hand) axis.
 CHART_INDICATOR_COLOR = "#256abf"
-CHART_SMA_COLORS = {7: "#5598e7", 20: "#86b6ef", 60: "#b7d3f6"}
+CHART_SMA_COLORS = {7: "#3a82d4", 20: "#5f9be4", 60: "#84b4f0"}
+CHART_SMA_DASH = {7: "dot", 20: "dash", 60: "longdash"}
 CHART_GOLD_COLOR = "#eb6834"
 # One consistent shading treatment for "buy signal active" across every indicator
 # (identity is already carried by line color; the shade means the same thing everywhere).
@@ -135,7 +142,7 @@ def render_indicator_chart(indicator_key: str, label: str, as_of_iso: str) -> No
         sma_label = window_labels[window]
         fig.add_trace(go.Scatter(
             x=sma_series.index, y=sma_series.values, mode="lines", name=sma_label,
-            line=dict(color=CHART_SMA_COLORS[window], width=1.5, dash="dash"),
+            line=dict(color=CHART_SMA_COLORS[window], width=1.5, dash=CHART_SMA_DASH[window]),
             hovertemplate="%{x|%Y-%m-%d}<br>%{y:,.2f}<extra>" + sma_label + "</extra>",
         ))
     fig.add_trace(go.Scatter(
