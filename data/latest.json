@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-27T10:09:31.762382+09:00",
+  "generated_at": "2026-12-28T10:55:52.507342+09:00",
   "requested_as_of": null,
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-27",
   "indicator_order": [
     "real_rate",
     "dxy",
@@ -53,41 +53,41 @@
     "dxy": {
       "label": "달러인덱스",
       "source": "Yahoo Finance (DX-Y.NYB)",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-27",
       "prev_close": {
-        "value": 106.06,
-        "display": "106.06"
+        "value": 106.226,
+        "display": "106.23"
       },
       "sma": {
         "60": {
-          "ma_value": 103.9898,
-          "ma_display": "103.99",
+          "ma_value": 104.1784,
+          "ma_display": "104.18",
           "status_text": "상향 돌파",
-          "display": "103.99 (종가 106.06 → 상향 돌파)",
-          "streak": 71,
+          "display": "104.18 (종가 106.23 → 상향 돌파)",
+          "streak": 72,
           "breakout": true,
-          "streak_display": "71일째",
+          "streak_display": "72일째",
           "gold_friendly": false
         },
         "20": {
-          "ma_value": 105.7507,
-          "ma_display": "105.75",
+          "ma_value": 105.864,
+          "ma_display": "105.86",
           "status_text": "상향 돌파",
-          "display": "105.75 (종가 106.06 → 상향 돌파)",
-          "streak": 32,
+          "display": "105.86 (종가 106.23 → 상향 돌파)",
+          "streak": 33,
           "breakout": true,
-          "streak_display": "32일째",
+          "streak_display": "33일째",
           "gold_friendly": false
         },
         "7": {
-          "ma_value": 106.198,
-          "ma_display": "106.20",
-          "status_text": "이평선 아래",
-          "display": "106.20 (종가 106.06 → 이평선 아래)",
-          "streak": 0,
-          "breakout": false,
-          "streak_display": "",
-          "gold_friendly": true
+          "ma_value": 106.1852,
+          "ma_display": "106.19",
+          "status_text": "상향 돌파",
+          "display": "106.19 (종가 106.23 → 상향 돌파)",
+          "streak": 1,
+          "breakout": true,
+          "streak_display": "1일째",
+          "gold_friendly": false
         }
       }
     },
