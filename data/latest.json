@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T13:06:54.830617+09:00",
+  "generated_at": "2026-12-30T11:23:17.106026+09:00",
   "requested_as_of": null,
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-29",
   "indicator_order": [
     "real_rate",
     "dxy",
@@ -12,40 +12,40 @@
     "real_rate": {
       "label": "실질금리",
       "source": "FRED DFII10",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-28",
       "prev_close": {
         "value": 2.87,
         "display": "2.87%"
       },
       "sma": {
         "60": {
-          "ma_value": 2.7881,
-          "ma_display": "2.79%",
+          "ma_value": 2.8044,
+          "ma_display": "2.80%",
           "status_text": "상향 돌파",
-          "display": "2.79% (종가 2.87% → 상향 돌파)",
-          "streak": 20,
+          "display": "2.80% (종가 2.87% → 상향 돌파)",
+          "streak": 21,
           "breakout": true,
-          "streak_display": "20일째",
+          "streak_display": "21일째",
           "gold_friendly": false
         },
         "20": {
-          "ma_value": 2.835,
+          "ma_value": 2.83,
           "ma_display": "2.83%",
           "status_text": "상향 돌파",
           "display": "2.83% (종가 2.87% → 상향 돌파)",
-          "streak": 4,
+          "streak": 5,
           "breakout": true,
-          "streak_display": "4일째",
+          "streak_display": "5일째",
           "gold_friendly": false
         },
         "7": {
-          "ma_value": 2.86,
+          "ma_value": 2.865,
           "ma_display": "2.86%",
           "status_text": "상향 돌파",
           "display": "2.86% (종가 2.87% → 상향 돌파)",
-          "streak": 7,
+          "streak": 8,
           "breakout": true,
-          "streak_display": "7일째",
+          "streak_display": "8일째",
           "gold_friendly": false
         }
       }
@@ -53,40 +53,40 @@
     "dxy": {
       "label": "달러인덱스",
       "source": "Yahoo Finance (DX-Y.NYB)",
-      "as_of": "2026-12-28",
+      "as_of": "2026-12-29",
       "prev_close": {
-        "value": 106.46,
-        "display": "106.46"
+        "value": 106.776,
+        "display": "106.78"
       },
       "sma": {
         "60": {
-          "ma_value": 104.2378,
-          "ma_display": "104.24",
+          "ma_value": 104.3587,
+          "ma_display": "104.36",
           "status_text": "상향 돌파",
-          "display": "104.24 (종가 106.46 → 상향 돌파)",
-          "streak": 72,
+          "display": "104.36 (종가 106.78 → 상향 돌파)",
+          "streak": 73,
           "breakout": true,
-          "streak_display": "72일째",
+          "streak_display": "73일째",
           "gold_friendly": false
         },
         "20": {
-          "ma_value": 105.9685,
-          "ma_display": "105.97",
+          "ma_value": 106.1274,
+          "ma_display": "106.13",
           "status_text": "상향 돌파",
-          "display": "105.97 (종가 106.46 → 상향 돌파)",
-          "streak": 33,
+          "display": "106.13 (종가 106.78 → 상향 돌파)",
+          "streak": 34,
           "breakout": true,
-          "streak_display": "33일째",
+          "streak_display": "34일째",
           "gold_friendly": false
         },
         "7": {
-          "ma_value": 106.25,
-          "ma_display": "106.25",
+          "ma_value": 106.4015,
+          "ma_display": "106.40",
           "status_text": "상향 돌파",
-          "display": "106.25 (종가 106.46 → 상향 돌파)",
-          "streak": 1,
+          "display": "106.40 (종가 106.78 → 상향 돌파)",
+          "streak": 2,
           "breakout": true,
-          "streak_display": "1일째",
+          "streak_display": "2일째",
           "gold_friendly": false
         }
       }
@@ -135,40 +135,40 @@
     "vix": {
       "label": "VIX",
       "source": "Yahoo Finance (^VIX)",
-      "as_of": "2026-12-28",
+      "as_of": "2026-12-29",
       "prev_close": {
-        "value": 15.43,
-        "display": "15.43"
+        "value": 15.55,
+        "display": "15.55"
       },
       "sma": {
         "60": {
-          "ma_value": 22.0171,
-          "ma_display": "22.02",
+          "ma_value": 21.9227,
+          "ma_display": "21.92",
           "status_text": "이평선 아래",
-          "display": "22.02 (종가 15.43 → 이평선 아래)",
+          "display": "21.92 (종가 15.55 → 이평선 아래)",
           "streak": 0,
           "breakout": false,
           "streak_display": "",
           "gold_friendly": false
         },
         "20": {
-          "ma_value": 20.1569,
-          "ma_display": "20.16",
+          "ma_value": 19.7585,
+          "ma_display": "19.76",
           "status_text": "이평선 아래",
-          "display": "20.16 (종가 15.43 → 이평선 아래)",
+          "display": "19.76 (종가 15.55 → 이평선 아래)",
           "streak": 0,
           "breakout": false,
           "streak_display": "",
           "gold_friendly": false
         },
         "7": {
-          "ma_value": 15.82,
-          "ma_display": "15.82",
-          "status_text": "이평선 아래",
-          "display": "15.82 (종가 15.43 → 이평선 아래)",
-          "streak": 0,
-          "breakout": false,
-          "streak_display": "",
+          "ma_value": 15.37,
+          "ma_display": "15.37",
+          "status_text": "상향 돌파",
+          "display": "15.37 (종가 15.55 → 상향 돌파)",
+          "streak": 1,
+          "breakout": true,
+          "streak_display": "1일째",
           "gold_friendly": false
         }
       }
