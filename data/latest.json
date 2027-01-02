@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T11:23:14.162155+09:00",
+  "generated_at": "2027-01-02T11:24:08.766485+09:00",
   "requested_as_of": null,
   "as_of": "2026-12-31",
   "indicator_order": [
@@ -55,35 +55,35 @@
       "source": "Yahoo Finance (DX-Y.NYB)",
       "as_of": "2026-12-31",
       "prev_close": {
-        "value": 107.447,
-        "display": "107.45"
+        "value": 107.44,
+        "display": "107.44"
       },
       "sma": {
         "60": {
-          "ma_value": 104.4959,
+          "ma_value": 104.4957,
           "ma_display": "104.50",
           "status_text": "상향 돌파",
-          "display": "104.50 (종가 107.45 → 상향 돌파)",
+          "display": "104.50 (종가 107.44 → 상향 돌파)",
           "streak": 75,
           "breakout": true,
           "streak_display": "75일째",
           "gold_friendly": false
         },
         "20": {
-          "ma_value": 106.3813,
+          "ma_value": 106.3808,
           "ma_display": "106.38",
           "status_text": "상향 돌파",
-          "display": "106.38 (종가 107.45 → 상향 돌파)",
+          "display": "106.38 (종가 107.44 → 상향 돌파)",
           "streak": 36,
           "breakout": true,
           "streak_display": "36일째",
           "gold_friendly": false
         },
         "7": {
-          "ma_value": 106.9142,
+          "ma_value": 106.9125,
           "ma_display": "106.91",
           "status_text": "상향 돌파",
-          "display": "106.91 (종가 107.45 → 상향 돌파)",
+          "display": "106.91 (종가 107.44 → 상향 돌파)",
           "streak": 4,
           "breakout": true,
           "streak_display": "4일째",
